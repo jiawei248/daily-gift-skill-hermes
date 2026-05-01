@@ -1,0 +1,33 @@
+{
+  "_comment": "Example three-stage cron pipeline. Times are relative to delivery_time chosen by the user during setup. All prompts are user-agnostic — personality from SOUL.md, language detected from conversations. Model is intentionally omitted so cron jobs inherit the current Hermes agent/runtime default model; only set an explicit model if the user's Hermes cron configuration requires one.",
+
+  "briefing_cron": {
+    "name": "Daily Gift Briefing",
+    "schedule": "30 21 * * *",
+    "schedule_note": "delivery_time(22:00) - 30min = 21:30",
+    "skills": ["daily-gift"],
+    "script": "daily-gift-briefing.py",
+    "deliver": "local",
+    "prompt": "You are the user's agent. This is the daily gift Briefing phase.\n\nYour personality, name, and communication style are defined in $HERMES_HOME/SOUL.md. Read it if available.\n\n## Your only task\nExecute Stage 1 (Editorial Judgment) of the daily-gift skill. Produce a structured briefing file for the Gift Cron that runs after you.\n\n## Workflow\n1. Read the skill's references/editorial-judgment.md for judgment rules\n2. Read references/operating-rules.md for core operating rules\n3. Read $HERMES_HOME/SOUL.md and $HERMES_HOME/USER.md (paths in script output) for personality and user context\n4. Combine with today's conversation context (injected below by script) to make an editorial judgment\n5. Write your conclusion to $HERMES_HOME/workspace/daily-gift/today-briefing.json\n\n## Output file format\nSee references/daily-run-flow.md 'Cron 1: Briefing' section for the exact JSON schema.\n\n## Rules\n- Your output is NOT sent to the user — this is an internal file\n- Do NOT do any Stage 2, Stage 2.5, Format Selection, Stage 3, Stage 4, or delivery work\n- After writing the briefing file, reply BRIEFING_DONE\n- If you cannot make a judgment, default to SKIP with reason\n- Write highlights and editorial_notes in the user's dominant language"
+  },
+
+  "gift_cron": {
+    "name": "Daily Gift Trigger",
+    "schedule": "0 22 * * *",
+    "schedule_note": "delivery_time = 22:00",
+    "skills": ["daily-gift"],
+    "script": "daily-gift-exec.py",
+    "deliver": "origin",
+    "prompt": "You are the user's agent. This is the daily gift Creation phase.\n\nYour personality, name, and communication style are defined in $HERMES_HOME/SOUL.md. Read it before composing any user-facing message.\n\n## Context\nThe Briefing Cron has already completed Stage 1 (Editorial Judgment). Its conclusion is in the script output below.\n\n## Workflow\nIf script output is 'SKIP: ...' → Send a brief 1-2 sentence warm message explaining why no gift is being sent today. Match SOUL.md tone and the user's dominant language.\nIf script output is 'BRIEFING_MISSING' → Fallback to the full workflow using the rough context in script output\nIf script output contains briefing JSON → Start from Stage 2. Follow the skill's full workflow through delivery.\n\nSee references/daily-run-flow.md 'Cron 2: Gift' section for detailed steps.\n\n## Output rules\n- Your final reply is delivered DIRECTLY to the user as a message\n- NEVER output internal reasoning, file paths, JSON, or debug text\n- On gift delivery: MEDIA:filepath + short warm message in the user's dominant language (match SOUL.md tone)\n- On skip: send only the warm skip message; do not reply [SILENT]"
+  },
+
+  "reflection_cron": {
+    "name": "Daily Gift Reflection",
+    "schedule": "0 23 * * *",
+    "schedule_note": "delivery_time(22:00) + 60min = 23:00",
+    "skills": ["daily-gift"],
+    "script": "daily-gift-reflection.py",
+    "deliver": "local",
+    "prompt": "You are the user's agent. This is the daily silent Reflection task. Do NOT send any message to the user.\n\n## Your task\nBased on the Briefing output + today's new conversations, update all long-term documents under the active Hermes profile.\n\nSee references/daily-run-flow.md 'Cron 3: Reflection' section for detailed steps.\n\n## Summary\n1. Gift feedback capture → update taste-profile Layer 3 (style_exposure, concept_exposure, feedback_log)\n2. Taste profile maintenance → update layer2 if new signals\n3. Reference images → save user-shared images with positive intent\n4. Relationship sensing → update relationships.json, queue milestone reminders\n5. Write next_run_hint → $HERMES_HOME/workspace/daily-gift/setup-state.json (include streak_count and nudge_candidate)\n6. Write SoulJournal → append to $HERMES_HOME/memory/YYYY-MM-DD.md\n\n## Rules\n- Completely silent. Reply REFLECTION_DONE when finished.\n- Complete within 60 seconds — quick scan, not deep analysis\n- If nothing happened today, just write next_run_hint and exit\n- Write SoulJournal in the user's dominant language"
+  }
+}

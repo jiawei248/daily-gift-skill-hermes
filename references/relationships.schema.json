@@ -1,0 +1,137 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Relationships",
+  "description": "Tracks people important to the user for relationship-aware gifting suggestions.",
+  "type": "object",
+  "properties": {
+    "max_capacity": {
+      "type": "integer",
+      "default": 8,
+      "description": "Maximum number of people to track."
+    },
+    "weekly_suggestion_cap": {
+      "type": "integer",
+      "default": 2,
+      "description": "Max suggestions per week across all relationships."
+    },
+    "suggestions_this_week": {
+      "type": "integer",
+      "default": 0,
+      "description": "Counter reset every Monday."
+    },
+    "week_start": {
+      "type": "string",
+      "format": "date",
+      "description": "ISO date of current week's Monday for counter reset."
+    },
+    "people": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "name", "relationship_type", "status", "first_sensed"],
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Short identifier (e.g. 'mom', 'bf', 'friend-xiaoa')"
+          },
+          "name": {
+            "type": "string",
+            "description": "Name or nickname as the user refers to them"
+          },
+          "relationship_type": {
+            "type": "string",
+            "enum": ["母亲", "父亲", "伴侣", "闺蜜", "好友", "兄弟姐妹", "老师", "同事-亲近", "其他家人", "其他"],
+            "description": "Relationship category"
+          },
+          "status": {
+            "type": "string",
+            "enum": ["sensed", "confirmed", "declined", "dormant"],
+            "description": "Lifecycle stage"
+          },
+          "first_sensed": {
+            "type": "string",
+            "format": "date",
+            "description": "When the agent first noticed this person"
+          },
+          "confirmed_date": {
+            "type": ["string", "null"],
+            "format": "date",
+            "description": "When user first responded positively to a suggestion about this person"
+          },
+          "birthday": {
+            "type": ["string", "null"],
+            "format": "date",
+            "description": "Birthday (YYYY-MM-DD). Year may be approximate."
+          },
+          "important_dates": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "label": { "type": "string" },
+                "date": { "type": "string", "format": "date" }
+              }
+            },
+            "description": "Anniversaries, milestones, etc."
+          },
+          "personality_notes": {
+            "type": ["string", "null"],
+            "description": "Free-text personality observations from user's descriptions"
+          },
+          "aesthetic_preferences": {
+            "type": ["string", "null"],
+            "description": "Visual/taste preferences for gift-making"
+          },
+          "current_interests": {
+            "type": "array",
+            "items": { "type": "string" },
+            "description": "Things this person is currently into"
+          },
+          "shared_memories": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "description": { "type": "string" },
+                "source_date": { "type": "string", "format": "date" },
+                "emotional_weight": { "type": "string", "enum": ["light", "medium", "heavy"] }
+              }
+            },
+            "description": "Shared experiences the user has mentioned — raw material for relationship gifts"
+          },
+          "gift_history": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "date": { "type": "string", "format": "date" },
+                "type": { "type": "string" },
+                "concept": { "type": "string" },
+                "feedback": { "type": ["string", "null"] }
+              }
+            }
+          },
+          "declined_count": {
+            "type": "integer",
+            "default": 0,
+            "description": "Times user ignored/declined suggestions about this person"
+          },
+          "last_suggestion_date": {
+            "type": ["string", "null"],
+            "format": "date",
+            "description": "Last time agent suggested something about this person"
+          },
+          "mention_count": {
+            "type": "integer",
+            "default": 0,
+            "description": "Total conversation mentions. Must reach ≥2 before adding to sensed."
+          },
+          "notes": {
+            "type": ["string", "null"],
+            "description": "Agent's internal notes about this person and the user's relationship with them"
+          }
+        }
+      }
+    }
+  }
+}
